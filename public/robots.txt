@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://llm-cost-2027.max401k-2027.workers.dev/sitemap.xml

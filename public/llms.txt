@@ -1,0 +1,8 @@
+# AgentCost 2027
+
+Verified December 2026 LLM API pricing & multi-turn Agentic Loop calculator.
+- Main 18-Model Calculator: https://llm-cost-2027.max401k-2027.workers.dev/
+- Mistral 5 Nano & Flash Pricing: https://llm-cost-2027.max401k-2027.workers.dev/mistral-5-pricing/
+- DeepSeek V4.1 Off-Peak Guide: https://llm-cost-2027.max401k-2027.workers.dev/deepseek-v4-off-peak/
+- GPT-6.3 vs Claude 5.5 vs Gemini 4: https://llm-cost-2027.max401k-2027.workers.dev/gpt-6-3-vs-claude-5-5-vs-gemini-4/
+- Agent Loop Cost Guide: https://llm-cost-2027.max401k-2027.workers.dev/agent-loop-cost-guide/

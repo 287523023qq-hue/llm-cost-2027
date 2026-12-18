@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic Loop Cost Guide — Stop Quadratic Multi-Turn LLM Token Burn (2026–2027)</title>
+  <meta name="description" content="Learn why 25-turn autonomous AI agents burn 1M+ tokens per run and how append-only prompt caching + model routing cut API bills by 75%–88%." />
+  <link rel="canonical" href="https://llm-cost-2027.max401k-2027.workers.dev/agent-loop-cost-guide/" />
+  <meta property="og:title" content="Agentic Loop Cost Guide — Stop Quadratic Multi-Turn LLM Token Burn (2026–2027)" />
+  <meta property="og:description" content="Learn why 25-turn autonomous AI agents burn 1M+ tokens per run and how append-only prompt caching + model routing cut API bills by 75%–88%." />
+  <meta property="og:url" content="https://llm-cost-2027.max401k-2027.workers.dev/agent-loop-cost-guide/" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-2: #18181b;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #10b981;
+  --accent-dim: rgba(16, 185, 129, 0.14);
+  --warn: #f59e0b;
+  --border: rgba(255, 255, 255, 0.09);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65; -webkit-font-smoothing: antialiased;
+}
+code, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+a { color: #34d399; text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 20px 72px; }
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-bottom: 16px; margin-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); font-size: 16px; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+.nav a { color: var(--muted); padding: 6px 10px; border-radius: 8px; transition: background .15s ease, color .15s ease; }
+.nav a:hover, .nav a.active { color: var(--fg); background: rgba(255,255,255,0.07); text-decoration: none; font-weight: 600; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.025em; margin: 10px 0 12px; }
+h2 { font-size: 20px; letter-spacing: -0.015em; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 16px 0 8px; }
+.lead { color: var(--muted); font-size: 16px; max-width: 780px; margin: 0 0 24px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; background: var(--accent-dim); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.28);
+}
+.pill-new { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.34); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+}
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-12 { grid-column: span 12; }
+@media (max-width: 840px) { .span-7, .span-5, .span-6 { grid-column: span 12; } }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+input[type="number"], select {
+  width: 100%; background: #0c0c0f; color: var(--fg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; font-size: 15px; font-family: inherit;
+}
+.checks { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 8px; font-size: 13px; color: var(--fg); }
+.checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: var(--fg); }
+.kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+@media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+.kpi { background: #0c0c0f; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.kpi .lbl { font-size: 12px; color: var(--muted); }
+.kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; font-family: "JetBrains Mono", monospace; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 15px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--fg);
+  transition: transform .15s ease, background .15s ease;
+}
+.btn:hover { background: #27272a; color: #f4f4f5; text-decoration: none; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: #10b981; color: #052e16; border-color: transparent; }
+.btn-primary:hover { background: #34d399; color: #052e16; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: #0c0c0f; }
+.prose p { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
+.prose ul { color: var(--muted); padding-left: 20px; margin: 0 0 14px; font-size: 15px; }
+footer {
+  margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  font-size: 13px; color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>AgentCost 2027</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/" class="">18-Model Calculator</a>
+<a href="/mistral-5-pricing/" class="">Mistral 5 Pricing</a>
+<a href="/deepseek-v4-off-peak/" class="">DeepSeek V4 Off-Peak</a>
+<a href="/gpt-6-3-vs-claude-5-5-vs-gemini-4/" class="">GPT-6.3 vs Claude vs Gemini</a>
+<a href="/agent-loop-cost-guide/" class="active">Agent Loop Guide</a>
+        <a href="https://www.agensi.io/creators/creator-980" target="_blank" rel="noopener">Pro AI Skills</a>
+      </nav>
+    </header>
+    <main>
+
+      <span class="pill">Engineering Economics · Avoiding Quadratic Token Burn</span>
+      <h1>The Agentic Loop Cost Guide: Why 25-Turn Agents Cost 12x More Than Single Prompts</h1>
+      <p class="lead">In 2026, most runaway AI bills don't come from output tokens—they come from uncached multi-turn context snowballs inside autonomous coding and research loops.</p>
+      <article class="card prose">
+        <h2>1. The Quadratic Context Snowball Formula</h2>
+        <p>Suppose your coding agent starts with a 15,000-token system prompt + codebase map and appends 2,500 tokens of tool output on each turn across 25 turns. Turn 1 sends 15K input tokens; Turn 25 sends 75K input tokens. Summed across all 25 turns, a single task consumes <strong>1,155,000 input tokens</strong>—over 1.1 million tokens for one ticket!</p>
+        <h2>2. Why Prompt Caching Changes Everything (88%–95% Reduction)</h2>
+        <p>When your prefix stays append-only and deterministic (no dynamic timestamps inside the system prompt, no re-ordering tool definitions between turns), turns 2 through 25 read almost the entire prior context from prompt cache. On <strong>Mistral 5 Flash</strong> ($0.025/1M cached) or <strong>Claude Sonnet 5.5</strong> ($0.10/1M cached), a 25-turn run drops by <strong>75%–88%</strong> immediately.</p>
+        <h2>3. Four Engineering Fixes You Can Deploy Today</h2>
+        <ul>
+          <li><strong>Freeze Your Static Prefix:</strong> Put volatile data (current clock time, turn counters) at the very end of the user turn—never at the top of the system prompt—so cache hit rate stays above 85%.</li>
+          <li><strong>Truncate Raw Logs Before Returning Tool Output:</strong> Pipe test runners and directory scans through `head`/`tail`/`grep` so 50KB of stack traces never enter the rolling conversation history.</li>
+          <li><strong>Compact Context Every 20–30 Turns:</strong> Replace raw intermediate tool outputs with a concise structured state summary before context grows past 60K tokens.</li>
+          <li><strong>Split Planner vs. Worker Models:</strong> Run your architect step on Opus 5.5 / Gemini 4 Carbon and execute repetitive edits/checks on Mistral 5 Nano/Flash or DeepSeek V4.1 Flash.</li>
+        </ul>
+      </article>
+    
+    </main>
+    <footer>
+      <span>© 2026–2027 AgentCost 2027 · Verified Dec 2026 LLM API Pricing &amp; Agentic Loop Estimator</span>
+      <span><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy Policy</a> · <a href="https://www.agensi.io/creators/creator-980" target="_blank" rel="noopener">Agensi Pro Store</a></span>
+    </footer>
+  </div>
+
+</body>
+</html>
