@@ -1,7 +1,9 @@
 {
   "name": "llm-cost-2027",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-18",
   "assets": {
-    "directory": "public"
+    "directory": "public",
+    "binding": "ASSETS"
   }
 }
